@@ -21,6 +21,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
+import android.view.View
 
 class MainActivity : AppCompatActivity() {
     private lateinit var etCorreo: EditText
@@ -33,6 +34,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var btnTwitter: ImageButton
 
+    private lateinit var tvErrorLogin: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,6 +78,9 @@ class MainActivity : AppCompatActivity() {
         btnTwitter.setOnClickListener {
             iniciarSesionTwitter()
         }
+
+
+        tvErrorLogin = findViewById(R.id.tvErrorLogin)
     }
 
     // Metodo para iniciar Sesion con base de datos local
@@ -157,6 +162,9 @@ class MainActivity : AppCompatActivity() {
 
     // Metodo para iniciar sesion con Twitter
     private fun iniciarSesionTwitter() {
+        // Ocultar errores previos al intentar de nuevo
+        tvErrorLogin.visibility = View.GONE
+
         val proveedor = com.google.firebase.auth.OAuthProvider.newBuilder("twitter.com")
 
         // Verificar si ya existe un resultado pendiente del navegador
@@ -170,7 +178,8 @@ class MainActivity : AppCompatActivity() {
                     finish()
                 }
                 .addOnFailureListener { e ->
-                    Toast.makeText(this, "Error con Twitter: ${e.message}", Toast.LENGTH_SHORT).show()
+                    tvErrorLogin.text = "Error con Twitter (pendiente):\n${e.message}"
+                    tvErrorLogin.visibility = View.VISIBLE
                 }
         } else {
             auth.startActivityForSignInWithProvider(this, proveedor.build())
@@ -181,7 +190,8 @@ class MainActivity : AppCompatActivity() {
                     finish()
                 }
                 .addOnFailureListener { e ->
-                    Toast.makeText(this, "Error al iniciar con Twitter: ${e.message}", Toast.LENGTH_SHORT).show()
+                    tvErrorLogin.text = "Error al iniciar con Twitter:\n${e.message}"
+                    tvErrorLogin.visibility = View.VISIBLE
                 }
         }
     }

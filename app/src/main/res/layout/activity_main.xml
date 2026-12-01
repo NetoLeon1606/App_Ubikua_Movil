@@ -124,6 +124,19 @@
                 android:background="@drawable/bg_buton_circular"
                 android:src="@drawable/twitter" />
 
+            <TextView
+                android:id="@+id/tvErrorLogin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#FFEBEE"
+                android:padding="10dp"
+                android:textColor="#C62828"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="Error"
+                tools:visibility="visible" />
+
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>

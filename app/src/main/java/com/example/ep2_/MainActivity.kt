@@ -31,6 +31,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var credentialManager: CredentialManager
     private lateinit var btnGoogle: ImageButton
 
+    private lateinit var btnTwitter: ImageButton
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -51,6 +54,9 @@ class MainActivity : AppCompatActivity() {
         btnGoogle = findViewById(R.id.btnGoogle)
         auth = FirebaseAuth.getInstance()
 
+        btnTwitter = findViewById(R.id.btnTwitter)
+
+
         // Cierra cualquier sesión previa de Google para que siempre pida iniciar sesión al abrir la app
         auth.signOut()
 
@@ -64,6 +70,11 @@ class MainActivity : AppCompatActivity() {
         // Evento para Iniciar Sesion con Google
         btnGoogle.setOnClickListener {
             iniciarSesionGoogle()
+        }
+
+        // Evento para Iniciar Sesion con Twitter
+        btnTwitter.setOnClickListener {
+            iniciarSesionTwitter()
         }
     }
 
@@ -141,6 +152,37 @@ class MainActivity : AppCompatActivity() {
             } catch (e: GetCredentialException) {
                 Toast.makeText(this@MainActivity, "Error al iniciar sesion", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    // Metodo para iniciar sesion con Twitter
+    private fun iniciarSesionTwitter() {
+        val proveedor = com.google.firebase.auth.OAuthProvider.newBuilder("twitter.com")
+
+        // Verificar si ya existe un resultado pendiente del navegador
+        val tareaPendiente = auth.pendingAuthResult
+        if (tareaPendiente != null) {
+            tareaPendiente
+                .addOnSuccessListener { authResult ->
+                    val usuario = authResult.user
+                    Toast.makeText(this, "Bienvenido ${usuario?.displayName ?: "Usuario"}", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this, RutaActivity::class.java))
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Error con Twitter: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+        } else {
+            auth.startActivityForSignInWithProvider(this, proveedor.build())
+                .addOnSuccessListener { authResult ->
+                    val usuario = authResult.user
+                    Toast.makeText(this, "Bienvenido ${usuario?.displayName ?: "Usuario"}", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this, RutaActivity::class.java))
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Error al iniciar con Twitter: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
         }
     }
 }

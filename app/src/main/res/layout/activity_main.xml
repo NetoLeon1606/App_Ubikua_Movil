@@ -104,13 +104,25 @@
 
             <ImageButton
                 android:id="@+id/btnGoogle"
-                android:layout_width="35dp"
-                android:layout_height="35dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginBottom="20dp"
-                android:padding="0dp"
+                android:padding="8dp"
                 android:scaleType="centerInside"
+                android:contentDescription="Iniciar sesión con Google"
                 android:background="@drawable/bg_buton_circular"
                 android:src="@drawable/google_logo" />
+
+            <ImageButton
+                android:id="@+id/btnTwitter"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="20dp"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:contentDescription="Iniciar sesión con Twitter"
+                android:background="@drawable/bg_buton_circular"
+                android:src="@drawable/twitter" />
 
         </LinearLayout>
 

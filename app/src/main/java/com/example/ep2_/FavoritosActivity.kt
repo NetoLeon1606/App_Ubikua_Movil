@@ -1,6 +1,12 @@
 package com.example.ep2_
 
+import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Bundle
 import android.view.View
 import android.widget.GridLayout
@@ -24,7 +30,7 @@ import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.tan
 
-class FavoritosActivity : AppCompatActivity() {
+class FavoritosActivity : AppCompatActivity(), SensorEventListener {
 
     private lateinit var bottomNavigationView: BottomNavigationView
     private lateinit var auth: FirebaseAuth
@@ -33,6 +39,12 @@ class FavoritosActivity : AppCompatActivity() {
     private lateinit var gridFavoritos: GridLayout
     private lateinit var tvEstado: TextView
     private lateinit var dbHelper: DatabaseHelper
+
+    // Variables para el sensor de luz (Modo Oscuro)
+    private lateinit var sensorManager: SensorManager
+    private var sensorLuz: Sensor? = null
+    private lateinit var imgFondoFavoritos: ImageView
+    private lateinit var tvTituloFavoritos: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +59,12 @@ class FavoritosActivity : AppCompatActivity() {
         tvEstado = findViewById(R.id.tvEstado)
         dbHelper = DatabaseHelper(this)
 
+        imgFondoFavoritos = findViewById(R.id.imgFondoFavoritos)
+        tvTituloFavoritos = findViewById(R.id.tvTituloFavoritos)
+
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        sensorLuz = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
+
         menuNavegacion()
         consultarFavoritos()
     }
@@ -55,6 +73,38 @@ class FavoritosActivity : AppCompatActivity() {
         super.onResume()
         bottomNavigationView.selectedItemId = R.id.nav_favoritos
         consultarFavoritos()
+        sensorLuz?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        sensorManager.unregisterListener(this)
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (event?.sensor?.type == Sensor.TYPE_LIGHT) {
+            val lux = event.values[0]
+
+            if (lux < 20f) {
+                // MODO OSCURO (poca luz detectada)
+                imgFondoFavoritos.setImageDrawable(null)
+                imgFondoFavoritos.setBackgroundColor(Color.parseColor("#121212"))
+                tvTituloFavoritos.setTextColor(Color.WHITE)
+                tvEstado.setTextColor(Color.LTGRAY)
+            } else {
+                // MODO CLARO / NORMAL (buena iluminación)
+                imgFondoFavoritos.setBackgroundColor(Color.TRANSPARENT)
+                imgFondoFavoritos.setImageResource(R.drawable.expopantalla) // Cambia por tu imagen de fondo original si tiene otro nombre
+                tvTituloFavoritos.setTextColor(Color.BLACK)
+                tvEstado.setTextColor(Color.DKGRAY)
+            }
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+        // No se requiere acción adicional
     }
 
     private fun menuNavegacion() {

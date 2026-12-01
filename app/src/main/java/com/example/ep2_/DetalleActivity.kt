@@ -1,6 +1,10 @@
 package com.example.ep2_
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageButton
@@ -8,11 +12,21 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 
 class DetalleActivity : AppCompatActivity() {
+
+    companion object {
+        private const val CANAL_ID = "canal_ubikua_favoritos"
+        private const val NOTIFICATION_ID = 101
+        private const val CODIGO_PERMISO_NOTI = 200
+    }
 
     private lateinit var tvNombreDetalle: TextView
     private lateinit var tvDireccionDetalle: TextView
@@ -39,6 +53,8 @@ class DetalleActivity : AppCompatActivity() {
         btnFavorito = findViewById(R.id.btnFavorito)
 
         mostrarInformacionLugar()
+
+        crearCanalNoti()
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -95,6 +111,7 @@ class DetalleActivity : AppCompatActivity() {
                 if (guardado) {
                     lugarFavorito = true
                     actualizarEstadoBoton()
+                    mostrarNotificacionFavorito(nombre)
                     Toast.makeText(this, "$nombre guardado en favoritos", Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(this, "Error al guardar en favoritos", Toast.LENGTH_SHORT).show()
@@ -114,5 +131,50 @@ class DetalleActivity : AppCompatActivity() {
             btnFavorito.setImageResource(R.drawable.no_favorite)
             btnGuardarBD.text = "GUARDAR EN FAVORITOS"
         }
+    }
+
+
+    private fun crearCanalNoti() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val canal = NotificationChannel(
+                CANAL_ID,
+                "Notificaciones UBIKUA",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Canal para notificar lugares guardados en favoritos"
+            }
+
+            val adminNotificaciones = getSystemService(NotificationManager::class.java)
+            adminNotificaciones.createNotificationChannel(canal)
+        }
+    }
+
+    private fun mostrarNotificacionFavorito(nombreLugar: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                CODIGO_PERMISO_NOTI
+            )
+            Toast.makeText(this, "Autoriza el permiso de notificaciones y vuelve a intentar", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val notificacion = NotificationCompat.Builder(this, CANAL_ID)
+            .setSmallIcon(R.drawable.favorito)
+            .setContentTitle("UBIKUA - Nuevo Favorito")
+            .setContentText("Guardaste \"$nombreLugar\" en tus lugares favoritos")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat
+            .from(this)
+            .notify(NOTIFICATION_ID, notificacion)
     }
 }

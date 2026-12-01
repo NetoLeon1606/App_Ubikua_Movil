@@ -41,6 +41,43 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685328064807:android:ebcf2070bfbc8199660902",
+        "android_client_info": {
+          "package_name": "com.example.ubikua"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "685328064807-t68gnnkkcq4ma8f9arblbbp4ee53subi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.ubikua",
+            "certificate_hash": "4bb97c0f883e477221b05ab2b773623609ecc8c4"
+          }
+        },
+        {
+          "client_id": "685328064807-i0d95ojfmscaa5g294vn9ddqnkvbkhns.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0ZBu1JEEc3sDYEfPRtv_mAbmpgvZQcLg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "685328064807-i0d95ojfmscaa5g294vn9ddqnkvbkhns.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

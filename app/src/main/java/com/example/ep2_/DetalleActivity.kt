@@ -1,4 +1,4 @@
-package com.example.ep2_
+package com.example.ubikua
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

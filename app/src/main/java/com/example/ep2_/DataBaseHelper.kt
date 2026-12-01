@@ -1,10 +1,10 @@
-package com.example.ep2_
+package com.example.ubikua
 
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import com.example.ep2_.model.LugarFavorito
+import com.example.ubikua.model.LugarFavorito
 
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(
     context,

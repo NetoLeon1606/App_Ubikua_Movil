@@ -1,4 +1,5 @@
-package com.example.ep2_.model
+package com.example.ubikua.model
+
 data class LugarFavorito(
     val placeId: Long,
     val nombreLugar: String,

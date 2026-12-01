@@ -1,6 +1,6 @@
-package com.example.ep2_.network
+package com.example.ubikua.network
 
-import com.example.ep2_.model.Lugar
+import com.example.ubikua.model.Lugar
 import retrofit2.Call
 import retrofit2.http.GET
 import retrofit2.http.Headers

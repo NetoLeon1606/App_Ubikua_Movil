@@ -1,5 +1,4 @@
-package com.example.ep2_
-
+package com.example.ubikua
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -21,7 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.load.model.LazyHeaders
-import com.example.ep2_.model.LugarFavorito
+import com.example.ubikua.model.LugarFavorito
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch

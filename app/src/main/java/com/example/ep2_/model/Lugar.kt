@@ -1,4 +1,4 @@
-package com.example.ep2_.model
+package com.example.ubikua.model
 
 import com.google.gson.annotations.SerializedName
 

@@ -1,4 +1,4 @@
-package com.example.ep2_.network
+package com.example.ubikua.network
 
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory

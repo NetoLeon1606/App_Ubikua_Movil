@@ -1,5 +1,4 @@
-package com.example.ep2_
-
+package com.example.ubikua
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText

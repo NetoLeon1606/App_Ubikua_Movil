@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.ep2_"
+    namespace = "com.example.ubikua"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.ep2_"
+        applicationId = "com.example.ubikua"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

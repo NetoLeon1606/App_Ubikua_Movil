@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EP2_"
+rootProject.name = "UBIKUA"
 include(":app")
  

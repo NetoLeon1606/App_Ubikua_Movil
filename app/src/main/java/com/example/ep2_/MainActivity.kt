@@ -20,8 +20,8 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthProvider
 import kotlinx.coroutines.launch
-import android.view.View
 
 class MainActivity : AppCompatActivity() {
     private lateinit var etCorreo: EditText
@@ -31,10 +31,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private lateinit var credentialManager: CredentialManager
     private lateinit var btnGoogle: ImageButton
-
     private lateinit var btnTwitter: ImageButton
-
-    private lateinit var tvErrorLogin: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,8 +55,7 @@ class MainActivity : AppCompatActivity() {
 
         btnTwitter = findViewById(R.id.btnTwitter)
 
-
-        // Cierra cualquier sesión previa de Google para que siempre pida iniciar sesión al abrir la app
+        // Cierra cualquier sesión previa para que siempre pida iniciar sesión al abrir la app
         auth.signOut()
 
         credentialManager = CredentialManager.create(this)
@@ -78,9 +74,6 @@ class MainActivity : AppCompatActivity() {
         btnTwitter.setOnClickListener {
             iniciarSesionTwitter()
         }
-
-
-        tvErrorLogin = findViewById(R.id.tvErrorLogin)
     }
 
     // Metodo para iniciar Sesion con base de datos local
@@ -162,12 +155,8 @@ class MainActivity : AppCompatActivity() {
 
     // Metodo para iniciar sesion con Twitter
     private fun iniciarSesionTwitter() {
-        // Ocultar errores previos al intentar de nuevo
-        tvErrorLogin.visibility = View.GONE
+        val proveedor = OAuthProvider.newBuilder("twitter.com")
 
-        val proveedor = com.google.firebase.auth.OAuthProvider.newBuilder("twitter.com")
-
-        // Verificar si ya existe un resultado pendiente del navegador
         val tareaPendiente = auth.pendingAuthResult
         if (tareaPendiente != null) {
             tareaPendiente
@@ -177,9 +166,8 @@ class MainActivity : AppCompatActivity() {
                     startActivity(Intent(this, RutaActivity::class.java))
                     finish()
                 }
-                .addOnFailureListener { e ->
-                    tvErrorLogin.text = "Error con Twitter (pendiente):\n${e.message}"
-                    tvErrorLogin.visibility = View.VISIBLE
+                .addOnFailureListener {
+                    Toast.makeText(this, "Error al iniciar sesion con Twitter", Toast.LENGTH_SHORT).show()
                 }
         } else {
             auth.startActivityForSignInWithProvider(this, proveedor.build())
@@ -189,9 +177,8 @@ class MainActivity : AppCompatActivity() {
                     startActivity(Intent(this, RutaActivity::class.java))
                     finish()
                 }
-                .addOnFailureListener { e ->
-                    tvErrorLogin.text = "Error al iniciar con Twitter:\n${e.message}"
-                    tvErrorLogin.visibility = View.VISIBLE
+                .addOnFailureListener {
+                    Toast.makeText(this, "Error al iniciar sesion con Twitter", Toast.LENGTH_SHORT).show()
                 }
         }
     }

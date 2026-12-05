@@ -15,12 +15,18 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.lifecycleScope
+import com.facebook.AccessToken
+import com.facebook.CallbackManager
+import com.facebook.FacebookCallback
+import com.facebook.FacebookException
+import com.facebook.login.LoginManager
+import com.facebook.login.LoginResult
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import com.google.firebase.auth.FacebookAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
-import com.google.firebase.auth.OAuthProvider
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -31,7 +37,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private lateinit var credentialManager: CredentialManager
     private lateinit var btnGoogle: ImageButton
-    private lateinit var btnTwitter: ImageButton
+    private lateinit var btnFacebook: ImageButton
+    private lateinit var callbackManager: CallbackManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +46,6 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         val tvCrearCuenta = findViewById<TextView>(R.id.tvCrearCuenta)
-
         tvCrearCuenta.setOnClickListener {
             val intent = Intent(this, Registrar::class.java)
             startActivity(intent)
@@ -51,14 +57,28 @@ class MainActivity : AppCompatActivity() {
         dbHelper = DatabaseHelper(this)
 
         btnGoogle = findViewById(R.id.btnGoogle)
+        btnFacebook = findViewById(R.id.btnFacebook)
         auth = FirebaseAuth.getInstance()
-
-        btnTwitter = findViewById(R.id.btnTwitter)
-
-        // Cierra cualquier sesión previa para que siempre pida iniciar sesión al abrir la app
-        auth.signOut()
-
         credentialManager = CredentialManager.create(this)
+
+        // Inicializar CallbackManager y registrar respuesta de Facebook
+        callbackManager = CallbackManager.Factory.create()
+        LoginManager.getInstance().registerCallback(
+            callbackManager,
+            object : FacebookCallback<LoginResult> {
+                override fun onSuccess(result: LoginResult) {
+                    autenticarFirebaseConFacebook(result.accessToken)
+                }
+
+                override fun onCancel() {
+                    Toast.makeText(this@MainActivity, "Inicio con Facebook cancelado", Toast.LENGTH_SHORT).show()
+                }
+
+                override fun onError(error: FacebookException) {
+                    Toast.makeText(this@MainActivity, "Error de Facebook: ${error.localizedMessage}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
 
         // Evento para Iniciar Sesion normal (SQLite)
         btnInicio.setOnClickListener {
@@ -70,10 +90,35 @@ class MainActivity : AppCompatActivity() {
             iniciarSesionGoogle()
         }
 
-        // Evento para Iniciar Sesion con Twitter
-        btnTwitter.setOnClickListener {
-            iniciarSesionTwitter()
+        // Evento para Iniciar Sesion con Facebook
+        btnFacebook.setOnClickListener {
+            LoginManager.getInstance().logInWithReadPermissions(
+                this,
+                listOf("email", "public_profile")
+            )
         }
+    }
+
+    // Persistencia de sesión: si ya hay sesión activa en Firebase, entra directo a RutaActivity
+    override fun onStart() {
+        super.onStart()
+        val usuarioActual = auth.currentUser
+        if (usuarioActual != null) {
+            irARutaActivity()
+        }
+    }
+
+    // Reenviar resultado del diálogo de Facebook al CallbackManager
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        callbackManager.onActivityResult(requestCode, resultCode, data)
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    private fun irARutaActivity() {
+        val intent = Intent(this, RutaActivity::class.java)
+        startActivity(intent)
+        finish()
     }
 
     // Metodo para iniciar Sesion con base de datos local
@@ -90,15 +135,27 @@ class MainActivity : AppCompatActivity() {
 
         if (resultado) {
             Toast.makeText(this, "Bienvenido :D", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, RutaActivity::class.java)
-            startActivity(intent)
-            finish()
+            irARutaActivity()
         } else {
             Toast.makeText(this, "Datos Incorrectos :(", Toast.LENGTH_SHORT).show()
         }
     }
 
-    // 3. METODO PARA AUTENTICAR EN FIREBASE
+    // Autenticar credencial de Facebook en Firebase
+    private fun autenticarFirebaseConFacebook(token: AccessToken) {
+        val credencial = FacebookAuthProvider.getCredential(token.token)
+        auth.signInWithCredential(credencial).addOnCompleteListener(this) { tarea ->
+            if (tarea.isSuccessful) {
+                val usuario = auth.currentUser
+                Toast.makeText(this, "Bienvenido ${usuario?.displayName ?: "Usuario"}", Toast.LENGTH_SHORT).show()
+                irARutaActivity()
+            } else {
+                Toast.makeText(this, "Error al autenticar Facebook con Firebase", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // Autenticar credencial de Google en Firebase
     private fun autenticarFirebase(idToken: String) {
         val credencialFirebase = GoogleAuthProvider.getCredential(idToken, null)
 
@@ -106,17 +163,13 @@ class MainActivity : AppCompatActivity() {
             if (inicio.isSuccessful) {
                 val usuario = auth.currentUser
                 Toast.makeText(this, "Bienvenido ${usuario?.displayName}", Toast.LENGTH_SHORT).show()
-
-                val intent = Intent(this, RutaActivity::class.java)
-                startActivity(intent)
-                finish()
+                irARutaActivity()
             } else {
                 Toast.makeText(this, "Error al validar con Firebase", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    // 4. METODO PARA PROCESAR LA CREDENCIAL
     private fun procesarCredencial(credential: Credential) {
         if (credential is CustomCredential && credential.type ==
             GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
@@ -130,7 +183,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // 5. METODO PARA INICIAR SESIÓN CON GOOGLE
     private fun iniciarSesionGoogle() {
         val inicioGoogle = GetSignInWithGoogleOption.Builder(
             getString(R.string.default_web_client_id)
@@ -150,36 +202,6 @@ class MainActivity : AppCompatActivity() {
             } catch (e: GetCredentialException) {
                 Toast.makeText(this@MainActivity, "Error al iniciar sesion", Toast.LENGTH_SHORT).show()
             }
-        }
-    }
-
-    // Metodo para iniciar sesion con Twitter
-    private fun iniciarSesionTwitter() {
-        val proveedor = OAuthProvider.newBuilder("twitter.com")
-
-        val tareaPendiente = auth.pendingAuthResult
-        if (tareaPendiente != null) {
-            tareaPendiente
-                .addOnSuccessListener { authResult ->
-                    val usuario = authResult.user
-                    Toast.makeText(this, "Bienvenido ${usuario?.displayName ?: "Usuario"}", Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, RutaActivity::class.java))
-                    finish()
-                }
-                .addOnFailureListener {
-                    Toast.makeText(this, "Error al iniciar sesion con Twitter", Toast.LENGTH_SHORT).show()
-                }
-        } else {
-            auth.startActivityForSignInWithProvider(this, proveedor.build())
-                .addOnSuccessListener { authResult ->
-                    val usuario = authResult.user
-                    Toast.makeText(this, "Bienvenido ${usuario?.displayName ?: "Usuario"}", Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, RutaActivity::class.java))
-                    finish()
-                }
-                .addOnFailureListener {
-                    Toast.makeText(this, "Error al iniciar sesion con Twitter", Toast.LENGTH_SHORT).show()
-                }
         }
     }
 }

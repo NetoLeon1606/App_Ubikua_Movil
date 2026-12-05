@@ -11,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
@@ -18,6 +19,7 @@ import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.load.model.LazyHeaders
 import com.example.ubikua.model.Lugar
 import com.example.ubikua.network.RetrofitClient
+import com.facebook.login.LoginManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
@@ -39,7 +41,6 @@ class RutaActivity : AppCompatActivity() {
 
     private var lugarActual: Lugar? = null
 
-    // Propiedades dentro de RutaActivity
     private lateinit var bottomNavigationView: BottomNavigationView
     private lateinit var auth: FirebaseAuth
     private lateinit var credentialManager: CredentialManager
@@ -181,7 +182,7 @@ class RutaActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_salir -> {
-                    cerrarSesionGoogle()
+                    cerrarSesion()
                     true
                 }
                 else -> false
@@ -189,13 +190,14 @@ class RutaActivity : AppCompatActivity() {
         }
     }
 
-    private fun cerrarSesionGoogle() {
+    private fun cerrarSesion() {
         auth.signOut()
+        LoginManager.getInstance().logOut()
 
         lifecycleScope.launch {
             try {
                 credentialManager.clearCredentialState(
-                    androidx.credentials.ClearCredentialStateRequest()
+                    ClearCredentialStateRequest()
                 )
             } catch (e: Exception) {
                 Toast.makeText(this@RutaActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -204,7 +206,7 @@ class RutaActivity : AppCompatActivity() {
             val intent = Intent(this@RutaActivity, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
+            finish()
         }
     }
-
 }

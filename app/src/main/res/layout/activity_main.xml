@@ -112,7 +112,7 @@
                 android:src="@drawable/google_logo" />
 
             <ImageButton
-                android:id="@+id/btnTwitter"
+                android:id="@+id/btnFacebook"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginBottom="20dp"

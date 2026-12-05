@@ -138,7 +138,6 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         )
 
         db.close()
-
         return resultado != -1L
     }
 

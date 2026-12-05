@@ -146,6 +146,14 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
+                <Button
+                    android:id="@+id/btnEditarFavorito"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="EDITAR NOMBRE DEL LUGAR"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
         </androidx.cardview.widget.CardView>

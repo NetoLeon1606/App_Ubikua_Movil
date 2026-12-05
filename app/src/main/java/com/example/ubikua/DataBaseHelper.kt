@@ -156,6 +156,23 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         return filas_afectadas > 0
     }
 
+    // 4. Metodo para actualizar el nombre de un lugar guardado en favoritos (UPDATE)
+    fun actualizarNombreFavorito(placeId: Long, nuevoNombre: String): Boolean {
+        val db = writableDatabase
+        val datos = ContentValues().apply {
+            put(COL_NOMBRE_LUGAR, nuevoNombre)
+        }
+
+        val filasAfectadas = db.update(
+            TABLE_FAVORITOS,
+            datos,
+            "$COL_PLACE_ID = ?",
+            arrayOf(placeId.toString())
+        )
+        db.close()
+        return filasAfectadas > 0
+    }
+
     // 3. Metodo para verificar si un lugar ya existe en favoritos
     fun existeLugarFavorito(placeId: Long): Boolean {
         val db = readableDatabase

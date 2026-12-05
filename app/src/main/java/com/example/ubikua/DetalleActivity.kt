@@ -2,15 +2,17 @@ package com.example.ubikua
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
@@ -33,6 +35,7 @@ class DetalleActivity : AppCompatActivity() {
     private lateinit var tvCoordenadasDetalle: TextView
     private lateinit var tvCategoriaDetalle: TextView
     private lateinit var btnGuardarBD: Button
+    private lateinit var btnEditarFavorito: Button
     private lateinit var btnFavorito: ImageButton
 
     private lateinit var dbHelper: DatabaseHelper
@@ -50,10 +53,10 @@ class DetalleActivity : AppCompatActivity() {
         tvCoordenadasDetalle = findViewById(R.id.tvCoordenadasDetalle)
         tvCategoriaDetalle = findViewById(R.id.tvCategoriaDetalle)
         btnGuardarBD = findViewById(R.id.btnGuardarBD)
+        btnEditarFavorito = findViewById(R.id.btnEditarFavorito)
         btnFavorito = findViewById(R.id.btnFavorito)
 
         mostrarInformacionLugar()
-
         crearCanalNoti()
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -65,7 +68,7 @@ class DetalleActivity : AppCompatActivity() {
 
     private fun mostrarInformacionLugar() {
         val rawPlaceId = intent.getLongExtra("EXTRA_PLACE_ID", -1L)
-        val nombre = intent.getStringExtra("EXTRA_NOMBRE") ?: "Lugar Desconocido"
+        var nombre = intent.getStringExtra("EXTRA_NOMBRE") ?: "Lugar Desconocido"
         val direccion = intent.getStringExtra("EXTRA_DIRECCION") ?: "Sin Dirección"
         val lat = intent.getStringExtra("EXTRA_LAT") ?: "0.0"
         val lon = intent.getStringExtra("EXTRA_LON") ?: "0.0"
@@ -119,6 +122,32 @@ class DetalleActivity : AppCompatActivity() {
             }
         }
 
+        // 3. Acción de editar el nombre del favorito en SQLite (UPDATE)
+        btnEditarFavorito.setOnClickListener {
+            val inputNombre = EditText(this)
+            inputNombre.setText(tvNombreDetalle.text.toString())
+
+            AlertDialog.Builder(this)
+                .setTitle("Editar lugar favorito")
+                .setMessage("Ingresa el nuevo nombre o alias para este lugar:")
+                .setView(inputNombre)
+                .setPositiveButton("Guardar cambios") { _, _ ->
+                    val nuevoNombre = inputNombre.text.toString().trim()
+                    if (nuevoNombre.isNotEmpty()) {
+                        val actualizado = dbHelper.actualizarNombreFavorito(placeId, nuevoNombre)
+                        if (actualizado) {
+                            nombre = nuevoNombre
+                            tvNombreDetalle.text = nuevoNombre
+                            Toast.makeText(this, "Favorito actualizado correctamente", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(this, "Error al actualizar el registro", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+
         btnFavorito.setOnClickListener { gestionarFavorito() }
         btnGuardarBD.setOnClickListener { gestionarFavorito() }
     }
@@ -127,12 +156,13 @@ class DetalleActivity : AppCompatActivity() {
         if (lugarFavorito) {
             btnFavorito.setImageResource(R.drawable.favorito)
             btnGuardarBD.text = "ELIMINAR DE FAVORITOS"
+            btnEditarFavorito.visibility = View.VISIBLE
         } else {
             btnFavorito.setImageResource(R.drawable.no_favorite)
             btnGuardarBD.text = "GUARDAR EN FAVORITOS"
+            btnEditarFavorito.visibility = View.GONE
         }
     }
-
 
     private fun crearCanalNoti() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
